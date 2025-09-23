@@ -7,67 +7,74 @@ use Illuminate\Http\Request;
 
 class TasController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        $tas = Tas::all();
-        return view('tas.index', compact('tas'));
-
+        $tass = Tas::all();
+        return view('home', compact('tass'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
+    public function galeri()
+    {
+        $tass = Tas::all();
+        return view('galeri', compact('tass'));
+    }
+
     public function create()
     {
-        return view('tas.create');
+        return view('tambah');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-    Tas::create([
-        'nama'  => $request->nama,
-        'merk'  => $request->merk,
-        'harga' => $request->harga,
-    ]);
+        $request->validate([
+            'nama' => 'required|string|max:255',
+            'merk' => 'required|string|max:255',
+            'harga' => 'required|integer',
+            'foto' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+        ]);
 
-    return redirect()->route('tas.index')->with('success','Data berhasil ditambahkan');
+        $nama_file = time() . '_' . $request->file('foto')->getClientOriginalName();
+        $request->file('foto')->storeAs('public/tas_foto', $nama_file);
+
+        Tas::create([
+            'nama' => $request->nama,
+            'merk' => $request->merk,
+            'harga' => $request->harga,
+            'foto' => $nama_file,
+        ]);
+
+        return redirect()->route('home')->with('success', 'Data tas berhasil ditambahkan!');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Tas $tas)
+    public function edit($id)
     {
-        //
+        $tas = Tas::findOrFail($id);
+        return view('edit', compact('tas'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Tas $tas)
+    public function update(Request $request, $id)
     {
-        //
+        $request->validate([
+            'nama' => 'required|string|max:255',
+            'merk' => 'required|string|max:255',
+            'harga' => 'required|integer',
+        ]);
+
+        $tas = Tas::findOrFail($id);
+        $tas->update([
+            'nama' => $request->nama,
+            'merk' => $request->merk,
+            'harga' => $request->harga,
+        ]);
+
+        return redirect()->route('home')->with('success', 'Data tas berhasil diperbarui!');
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Tas $tas)
+    public function destroy($id)
     {
-        //
-    }
+        $tas = Tas::findOrFail($id);
+        $tas->delete();
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Tas $tas)
-    {
-        //
+        return redirect()->route('home')->with('success', 'Data tas berhasil dihapus!');
     }
 }

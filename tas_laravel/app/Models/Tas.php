@@ -1,12 +1,24 @@
 <?php
 
+
 namespace App\Models;
+
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+
 class Tas extends Model
-{
-    use HasFactory;
-    protected $fillable = ['nama', 'merk', 'harga'];
+    {
+        use HasFactory;
+
+        protected $table = 'tas';
+
+        protected $fillable = [
+        'nama',
+        'merk',
+        'warna',
+        'harga',
+        'foto'
+    ];
 }
